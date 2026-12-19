@@ -25,6 +25,7 @@ public class Options : ISettings
     public bool Score {get;set;}=true;
     public bool Details {get;set;}=false;
     public bool Review {get;set;}=false;
+    public bool QualityOnly {get;set;}=true;
     public bool Checks {get;set;}=true;
     public int Mode {get;set;}=1;
     public Dictionary<string,int> Colors {get;set;}=new();
@@ -133,7 +134,7 @@ public partial class EquipmentHelper : BaseSettingsPlugin<Options>
             var box=row.Box;
             var rating=row.Rating;
             int ix=rating==null?-1:Array.IndexOf(labels,rating.Label);
-            if((ix==4&&!Settings.Review)||(ix==3&&!Settings.Checks))ix=-1;
+            if(rating?.Visible(Settings.QualityOnly,Settings.Checks,Settings.Review)!=true)ix=-1;
             var matches=Groups.Where(g=>g.Applies(row.Type)&&g.Accept(row.Values)).OrderByDescending(g=>g.Priority).ToArray();
             if(matches.Length>0||ix>=0){
                 Graphics.DrawFrame(box,Color.FromArgb(matches.Length>0?matches[0].Color:Palette(ix)),Settings.Thickness);
@@ -149,7 +150,7 @@ public partial class EquipmentHelper : BaseSettingsPlugin<Options>
                     }
                 }
             }
-            if(Settings.Details&&rating!=null){
+            if(Settings.Details&&ix>=0){
                 var mouse=ImGui.GetMousePos();
                 if(mouse.X>=box.Left&&mouse.X<box.Right&&mouse.Y>=box.Top&&mouse.Y<box.Bottom){
                     var msg=row.Base+"   "+rating.Label+"  "+rating.Points+"\n"+rating.Detail;

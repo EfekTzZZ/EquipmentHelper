@@ -43,6 +43,9 @@ public partial class EquipmentHelper
         Settings.Automatic=Check("Automatic rating",Settings.Automatic);
         ImGui.SameLine();Settings.Magic=Check("Magic",Settings.Magic);
         ImGui.SameLine();Settings.Rare=Check("Rare",Settings.Rare);
+        Settings.QualityOnly=Check("Only good items",Settings.QualityOnly);
+        if(Settings.QualityOnly)
+            ImGui.TextWrapped("Magic: 2 strong mods. Rare: 3 strong mods, 4 for 5-6 affixes. Boots require strong movement speed. Manual groups stay active.");
         Settings.Mode=Math.Clamp(Settings.Mode,0,2);
         if(ImGui.BeginCombo("Strictness",modes[Settings.Mode])){
             for(int i=0;i<3;i++)if(ImGui.Selectable(modes[i],Settings.Mode==i))Settings.Mode=i;
@@ -55,8 +58,10 @@ public partial class EquipmentHelper
         if(ImGui.CollapsingHeader("Rating display & colors",ImGuiTreeNodeFlags.None)){
             Settings.Score=Check("Show score",Settings.Score);
             Settings.Details=Check("Details on hover",Settings.Details);
-            Settings.Review=Check("Show REVIEW labels",Settings.Review);
-            Settings.Checks=Check("Show CHECK labels",Settings.Checks);
+            if(!Settings.QualityOnly){
+                Settings.Review=Check("Show REVIEW labels",Settings.Review);
+                Settings.Checks=Check("Show CHECK labels",Settings.Checks);
+            }
             for(int i=0;i<labels.Length;i++){
                 var v=ToVec(Color.FromArgb(Palette(i)));
                 if(ImGui.ColorEdit4(labels[i],ref v)){
