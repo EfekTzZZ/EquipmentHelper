@@ -27,7 +27,8 @@ public partial class EquipmentHelper
                 var id=mod.ModRecord?.Key;
                 if(id==null||!pool.ContainsKey(id))id=mod.RawName;
                 if(id==null||!pool.ContainsKey(id))id=mod.Name;
-                if(id==null||!pool.ContainsKey(id))return Result.Review("Unknown mod: "+mod.RawName+" / "+mod.Name);
+                if(id==null||!pool.ContainsKey(id))
+                    id=$"UNKNOWN #{rolls.Count+1}: {mod.ModRecord?.Key} / {mod.RawName} / {mod.Name}";
                 var vals=mod.Values?.ToArray();
                 if(!rolls.TryAdd(id,vals==null||vals.Length==0?null:vals))return Result.Review("Duplicate: "+id);
             }
@@ -45,7 +46,7 @@ public partial class EquipmentHelper
         ImGui.SameLine();Settings.Rare=Check("Rare",Settings.Rare);
         Settings.QualityOnly=Check("Only good items",Settings.QualityOnly);
         if(Settings.QualityOnly)
-            ImGui.TextWrapped("Magic: 2 strong mods. Rare: 3 strong mods, 4 for 5-6 affixes. Boots require strong movement speed. Manual groups stay active.");
+            ImGui.TextWrapped("Magic: 2 strong mods. Rare: 3 strong mods, 4 for 5-6 affixes. Boots require strong movement speed. Unknown affixes count as zero. Manual groups stay active.");
         Settings.Mode=Math.Clamp(Settings.Mode,0,2);
         if(ImGui.BeginCombo("Strictness",modes[Settings.Mode])){
             for(int i=0;i<3;i++)if(ImGui.Selectable(modes[i],Settings.Mode==i))Settings.Mode=i;
@@ -70,7 +71,7 @@ public partial class EquipmentHelper
                 }
             }
             ImGui.TextWrapped("Manual groups keep their frame color. Ratings are estimates, not market prices.");
-            ImGui.Text("Database "+db?.export);
+            ImGui.Text("Database "+db?.export+" + Abyss supplement 3.2");
         }
         ImGui.Separator();
     }
